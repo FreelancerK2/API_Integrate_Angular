@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTC Web API - Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin: 0 0 1rem 0;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .token-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.875rem;
+            word-break: break-all;
+            margin-top: 1rem;
+        }
+
+        .profile-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RTC Web API Dashboard</h1>
+        <div class="user-info">
+            <span id="userName">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="message" class="message"></div>
+
+        <div class="dashboard-grid">
+            <!-- Profile Card -->
+            <div class="card">
+                <h3>User Profile</h3>
+                <div id="profileInfo">Loading profile...</div>
+                <button class="btn" onclick="loadProfile()">Refresh Profile</button>
+            </div>
+
+            <!-- Token Management Card -->
+            <div class="card">
+                <h3>Token Management</h3>
+                <div id="tokenInfo">Loading token info...</div>
+                <button class="btn btn-secondary" onclick="refreshToken()">Manual Refresh</button>
+                <button class="btn btn-danger" onclick="clearTokens()">Clear Tokens</button>
+            </div>
+
+            <!-- API Testing Card -->
+            <div class="card">
+                <h3>API Testing</h3>
+                <button class="btn" onclick="testProtectedEndpoint()">Test Protected Endpoint</button>
+                <button class="btn btn-secondary" onclick="testMultipleRequests()">Test Multiple Requests</button>
+                <button class="btn btn-success" onclick="testTokenExpiry()">Simulate Token Expiry</button>
+            </div>
+
+            <!-- Profile Update Card -->
+            <div class="card">
+                <h3>Update Profile</h3>
+                <form id="profileForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName">
+                    </div>
+                    <div class="form-group">
+                        <label for="userName">Username</label>
+                        <input type="text" id="userName" name="userName">
+                    </div>
+                    <button type="submit" class="btn btn-success">Update Profile</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Token Details Section -->
+        <div class="card">
+            <h3>Token Details</h3>
+            <div id="tokenDetails" class="token-section">Loading...</div>
+        </div>
+    </div>
+
+    <script src="/js/token-manager.js"></script>
+    <script>
+        // Initialize API client
+        const apiClient = new ApiClient();
+
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!apiClient.tokenManager.isAuthenticated()) {
+                showMessage('Not authenticated. Redirecting to login...', 'error');
+                setTimeout(() => {
+                    window.location.href = '/login.html';
+                }, 2000);
+                return;
+            }
+
+            // Load initial data
+            await loadProfile();
+            updateTokenInfo();
+            updateUserName();
+        });
+
+        // Load user profile
+        async function loadProfile() {
+            try {
+                const profile = await apiClient.getProfile();
+                document.getElementById('profileInfo').innerHTML = `
+                    <strong>Name:</strong> ${profile.firstName} ${profile.lastName}<br>
+                    <strong>Email:</strong> ${profile.email}<br>
+                    <strong>Username:</strong> ${profile.userName}<br>
+                    <strong>Roles:</strong> ${profile.roles.join(', ')}<br>
+                    <strong>Created:</strong> ${new Date(profile.createdAt).toLocaleDateString()}<br>
+                    <strong>Last Login:</strong> ${profile.lastLoginAt ? new Date(profile.lastLoginAt).toLocaleString() : 'Never'}
+                `;
+
+                // Fill form fields
+                document.getElementById('firstName').value = profile.firstName || '';
+                document.getElementById('lastName').value = profile.lastName || '';
+                document.getElementById('userName').value = profile.userName || '';
+
+                showMessage('Profile loaded successfully!', 'success');
+            } catch (error) {
+                showMessage(`Failed to load profile: ${error.message}`, 'error');
+            }
+        }
+
+        // Update token information
+        function updateTokenInfo() {
+            const tokenManager = apiClient.tokenManager;
+            const userInfo = tokenManager.getUserInfo();
+            
+            document.getElementById('tokenInfo').innerHTML = `
+                <strong>Authenticated:</strong> ${tokenManager.isAuthenticated() ? 'Yes' : 'No'}<br>
+                <strong>Token Expiring Soon:</strong> ${tokenManager.isTokenExpiringSoon() ? 'Yes' : 'No'}<br>
+                <strong>User ID:</strong> ${userInfo?.userId || 'N/A'}<br>
+                <strong>Email:</strong> ${userInfo?.email || 'N/A'}
+            `;
+
+            // Update token details
+            const token = tokenManager.accessToken;
+            const refreshToken = tokenManager.refreshToken;
+            
+            if (token) {
+                try {
+                    const payload = tokenManager.decodeToken(token);
+                    document.getElementById('tokenDetails').innerHTML = `
+                        <strong>Access Token:</strong><br>
+                        ${token.substring(0, 100)}...<br><br>
+                        <strong>Token Payload:</strong><br>
+                        ${JSON.stringify(payload, null, 2)}<br><br>
+                        <strong>Refresh Token:</strong><br>
+                        ${refreshToken ? refreshToken.substring(0, 100) + '...' : 'N/A'}
+                    `;
+                } catch (error) {
+                    document.getElementById('tokenDetails').innerHTML = 'Error decoding token';
+                }
+            } else {
+                document.getElementById('tokenDetails').innerHTML = 'No token available';
+            }
+        }
+
+        // Update user name in header
+        function updateUserName() {
+            const userInfo = apiClient.tokenManager.getUserInfo();
+            if (userInfo) {
+                document.getElementById('userName').textContent = `${userInfo.firstName} ${userInfo.lastName}`;
+            }
+        }
+
+        // Manual token refresh
+        async function refreshToken() {
+            try {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.innerHTML = '<span class="loading"></span> Refreshing...';
+
+                await apiClient.tokenManager.refreshTokens();
+                updateTokenInfo();
+                showMessage('Token refreshed successfully!', 'success');
+            } catch (error) {
+                showMessage(`Token refresh failed: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        // Clear tokens
+        function clearTokens() {
+            apiClient.tokenManager.clearTokens();
+            updateTokenInfo();
+            showMessage('Tokens cleared. You will be redirected to login.', 'info');
+            setTimeout(() => {
+                window.location.href = '/login.html';
+            }, 2000);
+        }
+
+        // Test protected endpoint
+        async function testProtectedEndpoint() {
+            try {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = 'Testing...';
+
+                const response = await apiClient.getProfile();
+                showMessage('Protected endpoint test successful!', 'success');
+            } catch (error) {
+                showMessage(`Protected endpoint test failed: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        // Test multiple requests
+        async function testMultipleRequests() {
+            try {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = 'Testing...';
+
+                // Make multiple concurrent requests
+                const promises = [
+                    apiClient.getProfile(),
+                    apiClient.getProfile(),
+                    apiClient.getProfile()
+                ];
+
+                await Promise.all(promises);
+                showMessage('Multiple requests test successful!', 'success');
+            } catch (error) {
+                showMessage(`Multiple requests test failed: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        // Simulate token expiry (for testing)
+        async function testTokenExpiry() {
+            try {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = 'Testing...';
+
+                // Force token refresh by clearing the current token
+                const currentToken = apiClient.tokenManager.accessToken;
+                apiClient.tokenManager.accessToken = null;
+
+                // Try to make a request (should trigger refresh)
+                await apiClient.getProfile();
+                showMessage('Token expiry simulation successful!', 'success');
+            } catch (error) {
+                showMessage(`Token expiry simulation failed: ${error.message}`, 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        // Handle profile form submission
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const profileData = {
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                userName: formData.get('userName')
+            };
+
+            try {
+                const button = e.target.querySelector('button[type="submit"]');
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = 'Updating...';
+
+                await apiClient.updateProfile(profileData);
+                await loadProfile();
+                updateUserName();
+                showMessage('Profile updated successfully!', 'success');
+            } catch (error) {
+                showMessage(`Profile update failed: ${error.message}`, 'error');
+            } finally {
+                const button = e.target.querySelector('button[type="submit"]');
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+
+        // Logout function
+        async function logout() {
+            try {
+                await apiClient.logout();
+                showMessage('Logged out successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/login.html';
+                }, 1500);
+            } catch (error) {
+                showMessage(`Logout failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Show message
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

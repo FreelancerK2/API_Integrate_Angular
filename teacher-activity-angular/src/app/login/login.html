@@ -1,0 +1,177 @@
+<!-- Tailwind Login Form -->
+<div class="login-container fixed inset-0 w-screen h-screen bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 bg-[length:400%_400%] animate-gradient flex items-center justify-center p-4 relative overflow-hidden" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; padding: 0 !important; z-index: 10000 !important;">
+  <!-- Background Pattern -->
+  <div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-white/5"></div>
+  
+  <!-- Floating Elements -->
+  <div class="absolute top-[15%] left-[8%] w-15 h-15 bg-gradient-to-br from-blue-400/30 to-purple-600/30 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl flex items-center justify-center text-white text-2xl animate-float">
+    <i class="fas fa-book-open"></i>
+  </div>
+  
+  <div class="absolute top-[65%] right-[12%] w-15 h-15 bg-gradient-to-br from-pink-400/30 to-blue-500/30 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl flex items-center justify-center text-white text-2xl animate-float" style="animation-delay: 2.5s;">
+    <i class="fas fa-chart-line"></i>
+  </div>
+  
+  <div class="absolute bottom-[25%] left-[15%] w-15 h-15 bg-gradient-to-br from-purple-600/30 to-pink-400/30 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl flex items-center justify-center text-white text-2xl animate-float" style="animation-delay: 5s;">
+    <i class="fas fa-users"></i>
+  </div>
+  
+  <div class="absolute top-[40%] right-[25%] w-10 h-10 bg-gradient-to-br from-blue-400/20 to-purple-600/20 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl flex items-center justify-center text-white text-lg animate-float" style="animation-delay: 1.5s;">
+    <i class="fas fa-graduation-cap"></i>
+  </div>
+  
+  <div class="absolute bottom-[40%] left-[5%] w-12 h-12 bg-gradient-to-br from-pink-400/20 to-blue-500/20 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl flex items-center justify-center text-white text-xl animate-float" style="animation-delay: 3.5s;">
+    <i class="fas fa-lightbulb"></i>
+  </div>
+
+  <!-- Login Card -->
+  <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 w-full max-w-md relative z-10 border border-white/30">
+    <!-- Card Background Pattern -->
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-600/5 rounded-3xl -z-10"></div>
+    
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <div class="flex items-center justify-center gap-4 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-2xl">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-gray-800">TeacherHub</h1>
+      </div>
+      <p class="text-gray-600 text-base leading-relaxed">Welcome back! Please sign in to your account.</p>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="onSubmit($event, loginForm)" #loginForm="ngForm" novalidate class="space-y-6">
+      <!-- Email Field -->
+      <div class="space-y-2">
+        <label for="email" class="block text-sm font-semibold text-gray-700">Email Address</label>
+        <div class="relative">
+          <i class="fas fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+          <input 
+            id="email" 
+            name="email" 
+            type="email" 
+            required 
+            email 
+            ngModel 
+            #email="ngModel" 
+            autocomplete="username"
+            class="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl bg-gray-50 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all duration-300 placeholder-gray-400"
+            placeholder="Enter your email"
+            [class.border-red-500]="email.invalid && (email.dirty || email.touched)"
+            [class.border-green-500]="email.valid && email.dirty"
+          />
+        </div>
+        <div class="text-red-500 text-sm font-medium" *ngIf="(email.invalid && (email.dirty || email.touched)) || validationErrors['email']">
+          <span *ngIf="email.errors?.['required']">Email is required.</span>
+          <span *ngIf="email.errors?.['email']">Please enter a valid email address.</span>
+          <span *ngIf="validationErrors['email']">{{ validationErrors['email'] }}</span>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="space-y-2">
+        <label for="password" class="block text-sm font-semibold text-gray-700">Password</label>
+        <div class="relative">
+          <i class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
+          <input 
+            id="password" 
+            name="password" 
+            [type]="showPassword ? 'text' : 'password'"
+            required 
+            [minlength]="6" 
+            ngModel 
+            #password="ngModel"
+            autocomplete="current-password"
+            class="w-full pl-12 pr-12 py-4 border-2 border-gray-200 rounded-xl bg-gray-50 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all duration-300 placeholder-gray-400"
+            placeholder="Enter your password"
+            [class.border-red-500]="password.invalid && (password.dirty || password.touched)"
+            [class.border-green-500]="password.valid && password.dirty"
+          />
+          <button 
+            type="button" 
+            (click)="togglePassword()"
+            class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-blue-500 p-2 rounded-lg hover:bg-blue-50 transition-all duration-300"
+          >
+            <i class="fas" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+          </button>
+        </div>
+        <div class="text-red-500 text-sm font-medium" *ngIf="(password.invalid && (password.dirty || password.touched)) || validationErrors['password']">
+          <span *ngIf="password.errors?.['required']">Password is required.</span>
+          <span *ngIf="password.errors?.['minlength']">
+            Password must be at least {{ password.errors?.['minlength']?.requiredLength }} characters.
+          </span>
+          <span *ngIf="validationErrors['password']">{{ validationErrors['password'] }}</span>
+        </div>
+      </div>
+
+      <!-- Form Options -->
+      <div class="flex justify-between items-center">
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2">
+          <span class="text-sm text-gray-600 font-medium">Remember me</span>
+        </label>
+        <a href="#" class="text-blue-600 text-sm font-medium hover:text-blue-700 hover:underline transition-colors duration-300">
+          Forgot password?
+        </a>
+      </div>
+
+      <!-- Submit Button -->
+      <button 
+        type="submit" 
+        [disabled]="loginForm.invalid || loading" 
+        class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+      >
+        <span *ngIf="!loading" class="flex items-center justify-center gap-2">
+          <i class="fas fa-sign-in-alt"></i>
+          Sign In
+        </span>
+        <div *ngIf="loading" class="flex items-center justify-center gap-3">
+          <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+          <span>Signing in...</span>
+        </div>
+      </button>
+
+      <!-- Divider -->
+      <div class="relative my-8">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-200"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-4 bg-white text-gray-500 font-medium">or</span>
+        </div>
+      </div>
+
+      <!-- Google Button -->
+      <button 
+        type="button" 
+        class="w-full bg-white border-2 border-gray-200 text-gray-700 py-4 rounded-xl font-semibold text-lg transition-all duration-300 hover:bg-gray-50 hover:border-gray-300 hover:-translate-y-0.5 flex items-center justify-center gap-3"
+      >
+        <i class="fab fa-google text-red-500 text-xl"></i>
+        <span>Continue with Google</span>
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="text-center mt-8">
+      <p class="text-gray-600 text-sm">
+        Don't have an account? 
+        <a routerLink="/register" class="text-blue-600 font-semibold hover:text-blue-700 hover:underline transition-colors duration-300">
+          Create one here
+        </a>
+      </p>
+    </div>
+
+    <!-- Success Alert -->
+    <div *ngIf="successMessage" class="mt-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium">
+      <i class="fas fa-check-circle text-green-500"></i>
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="mt-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center gap-3 text-sm font-medium">
+      <i class="fas fa-exclamation-triangle text-red-500"></i>
+      <span>{{ errorMessage }}</span>
+    </div>
+  </div>
+</div>

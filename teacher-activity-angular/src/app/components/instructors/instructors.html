@@ -1,0 +1,150 @@
+<div class="instructors-container">
+  <div class="header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="title-icon">
+          <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div class="title-text">
+          <h1>Instructor Management</h1>
+          <p>Manage instructor information and course assignments</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="department-filter">
+          <label for="department-select">
+            <i class="fas fa-filter"></i>
+            Filter by Department:
+          </label>
+          <select 
+            id="department-select" 
+            [(ngModel)]="selectedDepartmentId" 
+            (change)="onDepartmentChange()"
+            class="form-select">
+            <option [value]="null">All Departments</option>
+            <option *ngFor="let department of departments" [value]="department.id">
+              {{ department.name }}
+            </option>
+          </select>
+        </div>
+        <button class="btn-primary" (click)="addInstructor()">
+          <i class="fas fa-plus"></i>
+          Add Instructor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div *ngIf="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading instructors...</p>
+    </div>
+
+    <div *ngIf="error" class="error">
+      <p>{{ error }}</p>
+      <button class="btn-primary" (click)="retry()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="instructors-list">
+      <div class="table-container">
+        <table>
+          <thead>
+                         <tr>
+               <th>ID</th>
+               <th>Name</th>
+               <th>Email</th>
+               <th>Department</th>
+               <th>Courses</th>
+               <th>Announcements</th>
+               <th>Status</th>
+               <th>Actions</th>
+             </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let instructor of instructors">
+              <td>{{ instructor.id }}</td>
+              <td>{{ instructor.name }}</td>
+              <td>{{ instructor.email }}</td>
+              <td>{{ instructor.department?.name || 'Not Assigned' }}</td>
+                             <td>{{ instructor.department?.name || 'Not Assigned' }}</td>
+               <td>{{ instructor.courseCount || 0 }} courses</td>
+               <td>{{ instructor.announcementCount || 0 }} announcements</td>
+               <td>
+                 <span class="status-badge active">
+                   Active
+                 </span>
+               </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action btn-info" (click)="viewInstructor(instructor)" title="View Instructor">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="btn-action btn-success" (click)="editInstructor(instructor)" title="Edit Instructor">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn-action btn-danger" (click)="deleteInstructor(instructor.id)" title="Delete Instructor">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="instructors.length === 0" class="empty-state">
+        <p>No instructors found.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Instructor Modal -->
+  <div *ngIf="showAddModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add New Instructor</h2>
+        <button class="close-btn" (click)="closeAddModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveNewInstructor()">
+          <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" [(ngModel)]="newInstructor.name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" [(ngModel)]="newInstructor.email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="departmentId">Department</label>
+            <select id="departmentId" [(ngModel)]="newInstructor.departmentId" name="departmentId">
+              <option *ngFor="let department of departments" [value]="department.id">
+                {{ department.name }}
+              </option>
+            </select>
+          </div>
+          
+                     <div class="form-group">
+             <label for="phone">Phone</label>
+             <input type="tel" id="phone" [(ngModel)]="newInstructor.phoneNumber" name="phoneNumber">
+           </div>
+           <div class="form-group">
+             <label class="checkbox-label">
+               <input type="checkbox" [(ngModel)]="newInstructor.createUserAccount" name="createUserAccount">
+               Create User Account
+             </label>
+           </div>
+           <div class="form-group" *ngIf="newInstructor.createUserAccount">
+             <label for="password">Password *</label>
+             <input type="password" id="password" [(ngModel)]="newInstructor.password" name="password" required>
+           </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeAddModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Save Instructor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

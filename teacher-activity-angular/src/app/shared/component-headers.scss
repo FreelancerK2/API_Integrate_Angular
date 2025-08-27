@@ -1,0 +1,212 @@
+// Shared Modern Header Styles for All Components
+// This file contains the modern header design that can be imported by all components
+
+// Modern Header Container
+.component-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+    pointer-events: none;
+  }
+
+  .header-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+
+      .title-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+
+        i {
+          font-size: 24px;
+          color: white;
+        }
+      }
+
+      .title-text {
+        h1 {
+          color: white;
+          margin: 0 0 8px 0;
+          font-size: 28px;
+          font-weight: 700;
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        p {
+          color: rgba(255, 255, 255, 0.9);
+          margin: 0;
+          font-size: 16px;
+          font-weight: 400;
+          line-height: 1.5;
+        }
+      }
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+
+      .instructor-filter {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        label {
+          font-weight: 500;
+          color: white;
+          white-space: nowrap;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 14px;
+
+          i {
+            font-size: 12px;
+            opacity: 0.8;
+          }
+        }
+
+        .form-select {
+          padding: 10px 16px;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.1);
+          backdrop-filter: blur(10px);
+          color: white;
+          min-width: 200px;
+          font-size: 14px;
+          transition: all 0.3s ease;
+
+          &:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+          }
+
+          option {
+            background: #667eea;
+            color: white;
+          }
+        }
+      }
+
+      .btn-primary {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.3);
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        i {
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design for Headers
+@media (max-width: 768px) {
+  .component-header {
+    padding: 20px;
+
+    .header-content {
+      flex-direction: column;
+      gap: 20px;
+      align-items: stretch;
+
+      .header-title {
+        text-align: center;
+        flex-direction: column;
+        gap: 15px;
+
+        .title-icon {
+          width: 50px;
+          height: 50px;
+
+          i {
+            font-size: 20px;
+          }
+        }
+
+        .title-text {
+          h1 {
+            font-size: 24px;
+          }
+
+          p {
+            font-size: 14px;
+          }
+        }
+      }
+
+      .header-controls {
+        flex-direction: column;
+        gap: 15px;
+
+        .instructor-filter {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+
+          label {
+            justify-content: center;
+          }
+
+          .form-select {
+            width: 100%;
+          }
+        }
+
+        .btn-primary {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,180 @@
+<div class="attendance-container">
+  <div class="header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="title-icon">
+          <i class="fas fa-clipboard-check"></i>
+        </div>
+        <div class="title-text">
+          <h1>Attendance Management</h1>
+          <p>Track and manage student attendance and participation</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="instructor-filter">
+          <label for="instructor-select">
+            <i class="fas fa-filter"></i>
+            Filter by Instructor:
+          </label>
+          <select 
+            id="instructor-select" 
+            [(ngModel)]="selectedInstructorId" 
+            (change)="onInstructorChange()"
+            class="form-select">
+            <option [value]="null">All Instructors</option>
+            <option *ngFor="let instructor of instructors" [value]="instructor.id">
+              {{ instructor.name }}
+            </option>
+          </select>
+        </div>
+        <button class="btn-primary" (click)="addAttendance()">
+          <i class="fas fa-plus"></i>
+          Mark Attendance
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div *ngIf="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading attendance records...</p>
+    </div>
+
+    <div *ngIf="error" class="error">
+      <p>{{ error }}</p>
+      <button class="btn-primary" (click)="retry()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="attendance-list">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let record of attendanceRecords">
+              <td>{{ record.id }}</td>
+              <td>{{ record.student?.name || 'Unknown Student' }}</td>
+              <td>{{ record.course?.name || 'Unknown Course' }}</td>
+              <td>{{ record.date | date:'short' }}</td>
+              <td>
+                <span class="status-badge" [class]="getStatusClass(record.status)">
+                  {{ getStatusText(record.status) }}
+                </span>
+              </td>
+              <td>{{ record.remarks || '-' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action btn-info" (click)="viewAttendance(record)" title="View Attendance">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="btn-action btn-success" (click)="editAttendance(record)" title="Edit Attendance">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn-action btn-danger" (click)="deleteAttendance(record.id)" title="Delete Attendance">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="attendanceRecords.length === 0" class="empty-state">
+        <p>No attendance records found.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Attendance Modal -->
+  <div *ngIf="showAddModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Mark Attendance</h2>
+        <button class="close-btn" (click)="closeAddModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveNewAttendance()">
+          <div class="form-group">
+            <label for="studentId">Student *</label>
+            <select id="studentId" [(ngModel)]="newAttendance.studentId" name="studentId" required>
+              <option *ngFor="let student of students" [value]="student.id">
+                {{ student.name }} ({{ student.idCard }})
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="courseId">Course *</label>
+            <select id="courseId" [(ngModel)]="newAttendance.courseId" name="courseId" required>
+              <option *ngFor="let course of courses" [value]="course.id">
+                {{ course.name }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="date">Date *</label>
+            <input type="date" id="date" [(ngModel)]="newAttendance.date" name="date" required>
+          </div>
+          <div class="form-group">
+            <label for="status">Status *</label>
+            <select id="status" [(ngModel)]="newAttendance.status" name="status" required>
+              <option [value]="'Present'">Present</option>
+              <option [value]="'Absent'">Absent</option>
+              <option [value]="'Late'">Late</option>
+              <option [value]="'Excused'">Excused</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="remarks">Remarks</label>
+            <textarea id="remarks" [(ngModel)]="newAttendance.remarks" name="remarks" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeAddModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Mark Attendance</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Attendance Modal -->
+  <div *ngIf="showEditModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Attendance</h2>
+        <button class="close-btn" (click)="closeEditModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveEditedAttendance()">
+          <div class="form-group">
+            <label for="editStatus">Status *</label>
+            <select id="editStatus" [(ngModel)]="editAttendanceData.status" name="editStatus" required>
+              <option [value]="'Present'">Present</option>
+              <option [value]="'Absent'">Absent</option>
+              <option [value]="'Late'">Late</option>
+              <option [value]="'Excused'">Excused</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editRemarks">Remarks</label>
+            <textarea id="editRemarks" [(ngModel)]="editAttendanceData.remarks" name="editRemarks" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Update Attendance</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

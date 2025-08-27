@@ -1,0 +1,267 @@
+using System.Text.Json;
+using RtcWebApi.Areas.TeacherActivity.Models;
+
+namespace RtcWebApi.Areas.TeacherActivity.Services
+{
+    public interface ITeacherActivityService
+    {
+        Task<IEnumerable<Department>> GetDepartmentsAsync();
+        Task<IEnumerable<Student>> GetStudentsAsync();
+        Task<IEnumerable<Instructor>> GetInstructorsAsync();
+        Task<IEnumerable<Course>> GetCoursesAsync();
+        Task<IEnumerable<Announcement>> GetAnnouncementsAsync();
+        Task<IEnumerable<Attendance>> GetAttendanceAsync();
+        Task<IEnumerable<Examination>> GetExaminationsAsync();
+        Task<IEnumerable<ExaminationResult>> GetExaminationResultsAsync();
+        Task<bool> IsServiceAvailableAsync();
+    }
+
+    public class TeacherActivityService : ITeacherActivityService
+    {
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<TeacherActivityService> _logger;
+
+        public TeacherActivityService(IHttpClientFactory httpClientFactory, ILogger<TeacherActivityService> logger)
+        {
+            _httpClientFactory = httpClientFactory;
+            _logger = logger;
+        }
+
+        private HttpClient CreateClient()
+        {
+            var client = _httpClientFactory.CreateClient("TeacherActivityApi");
+            return client;
+        }
+
+        public async Task<bool> IsServiceAvailableAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/health");
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Teacher Activity service is not available");
+                return false;
+            }
+        }
+
+        public async Task<IEnumerable<Department>> GetDepartmentsAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/departments");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var departments = JsonSerializer.Deserialize<IEnumerable<Department>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return departments ?? Enumerable.Empty<Department>();
+                }
+
+                _logger.LogWarning("Failed to get departments: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Department>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting departments");
+                return Enumerable.Empty<Department>();
+            }
+        }
+
+        public async Task<IEnumerable<Student>> GetStudentsAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/students");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var students = JsonSerializer.Deserialize<IEnumerable<Student>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return students ?? Enumerable.Empty<Student>();
+                }
+
+                _logger.LogWarning("Failed to get students: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Student>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting students");
+                return Enumerable.Empty<Student>();
+            }
+        }
+
+        public async Task<IEnumerable<Instructor>> GetInstructorsAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/instructors");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var instructors = JsonSerializer.Deserialize<IEnumerable<Instructor>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return instructors ?? Enumerable.Empty<Instructor>();
+                }
+
+                _logger.LogWarning("Failed to get instructors: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Instructor>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting instructors");
+                return Enumerable.Empty<Instructor>();
+            }
+        }
+
+        public async Task<IEnumerable<Course>> GetCoursesAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/courses");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var courses = JsonSerializer.Deserialize<IEnumerable<Course>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return courses ?? Enumerable.Empty<Course>();
+                }
+
+                _logger.LogWarning("Failed to get courses: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Course>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting courses");
+                return Enumerable.Empty<Course>();
+            }
+        }
+
+        public async Task<IEnumerable<Announcement>> GetAnnouncementsAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/announcements");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var announcements = JsonSerializer.Deserialize<IEnumerable<Announcement>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return announcements ?? Enumerable.Empty<Announcement>();
+                }
+
+                _logger.LogWarning("Failed to get announcements: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Announcement>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting announcements");
+                return Enumerable.Empty<Announcement>();
+            }
+        }
+
+        public async Task<IEnumerable<Attendance>> GetAttendanceAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/attendance");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var attendance = JsonSerializer.Deserialize<IEnumerable<Attendance>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return attendance ?? Enumerable.Empty<Attendance>();
+                }
+
+                _logger.LogWarning("Failed to get attendance: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Attendance>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting attendance");
+                return Enumerable.Empty<Attendance>();
+            }
+        }
+
+        public async Task<IEnumerable<Examination>> GetExaminationsAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/examinations");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var examinations = JsonSerializer.Deserialize<IEnumerable<Examination>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return examinations ?? Enumerable.Empty<Examination>();
+                }
+
+                _logger.LogWarning("Failed to get examinations: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<Examination>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting examinations");
+                return Enumerable.Empty<Examination>();
+            }
+        }
+
+        public async Task<IEnumerable<ExaminationResult>> GetExaminationResultsAsync()
+        {
+            try
+            {
+                var client = CreateClient();
+                var response = await client.GetAsync("/api/examination-results");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var content = await response.Content.ReadAsStringAsync();
+                    var results = JsonSerializer.Deserialize<IEnumerable<ExaminationResult>>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                    return results ?? Enumerable.Empty<ExaminationResult>();
+                }
+
+                _logger.LogWarning("Failed to get examination results: {StatusCode}", response.StatusCode);
+                return Enumerable.Empty<ExaminationResult>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting examination results");
+                return Enumerable.Empty<ExaminationResult>();
+            }
+        }
+    }
+}

@@ -1,0 +1,26 @@
+.elibrary-container {
+    display: flex;
+    /* Fills the height of its container, which is <main> */
+    height: 100%;
+}
+
+.elibrary-sidebar {
+    width: 280px;
+    /* Fixed width for the sidebar */
+    flex-shrink: 0;
+    /* Prevents the sidebar from shrinking if content is wide */
+    background-color: #f8f9fa;
+    /* A light background color */
+    border-right: 1px solid #dee2e6;
+}
+
+.elibrary-content {
+    flex-grow: 1;
+    /* Allows the content to take up all remaining space */
+    overflow-y: auto;
+    /* Makes ONLY this content area scrollable */
+    padding: 1.5rem;
+    /* Set a calculated height to prevent the whole page from scrolling */
+    height: calc(100vh - 150px);
+    /* Adjust 150px based on your header/footer height */
+}

@@ -1,0 +1,269 @@
+@model RtcWebApi.Areas.ELibrary.Models.ReportsViewModel
+
+@{
+    ViewData["Title"] = "E-Library Reports";
+}
+
+<style>
+    /* Modern Card Styles */
+    .report-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .report-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+        padding: 1rem 1.5rem;
+    }
+    
+    .card-header h4 {
+        margin: 0;
+        font-weight: 600;
+    }
+    
+    /* List Group Items */
+    .list-group-item {
+        padding: 0.75rem 1.25rem;
+        border-left: none;
+        border-right: none;
+        transition: all 0.2s ease;
+    }
+    
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        transform: translateX(5px);
+    }
+    
+    /* Badges */
+    .badge-count {
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+        border-radius: 10px;
+        min-width: 60px;
+        text-align: center;
+    }
+    
+    /* Table Styling */
+    .report-table {
+        font-size: 0.9rem;
+    }
+    
+    .report-table th {
+        font-weight: 500;
+        background-color: #f8f9fa;
+    }
+    
+    .report-table tr {
+        transition: all 0.2s ease;
+    }
+    
+    .report-table tr:hover {
+        background-color: #f1f8ff;
+    }
+    
+    /* Resource Type Badges */
+    .badge-book { background-color: #4361ee; }
+    .badge-pdf { background-color: #f72585; }
+    .badge-video { background-color: #f8961e; }
+    .badge-article { background-color: #4cc9f0; }
+    
+    /* Section Spacing */
+    .section-title {
+        position: relative;
+        padding-bottom: 10px;
+        margin-bottom: 1.5rem;
+    }
+    
+    .section-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(to right, #4361ee, #4cc9f0);
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-chart-bar text-primary me-2"></i>E-Library Reports
+            </h1>
+            <p class="text-muted mb-0">Comprehensive analytics and statistics for your digital collection</p>
+        </div>
+        <div>
+            <button class="btn btn-outline-primary">
+                <i class="fas fa-download me-1"></i>Export
+            </button>
+        </div>
+    </div>
+    
+    <hr class="mb-4" />
+
+    <!-- Top Reports Section -->
+    <h3 class="section-title">Performance Metrics</h3>
+    <div class="row g-4">
+        <!-- Most Viewed Materials Column -->
+        <div class="col-lg-4">
+            <div class="card report-card h-100">
+                <div class="card-header">
+                    <h4><i class="fas fa-eye me-2"></i>Most Viewed</h4>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var resource in Model.MostViewedResources)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="text-truncate" style="max-width: 180px;" title="@resource.Title">
+                                    @resource.Title
+                                </div>
+                                <span class="badge bg-primary badge-count">@resource.ViewCount</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Most Active Categories Column -->
+        <div class="col-lg-4">
+            <div class="card report-card h-100">
+                <div class="card-header">
+                    <h4><i class="fas fa-tags me-2"></i>Active Categories</h4>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var category in Model.MostActiveCategories)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="text-truncate" style="max-width: 180px;" title="@category.CategoryName">
+                                    @category.CategoryName
+                                </div>
+                                <span class="badge bg-success badge-count">@category.TotalViews</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Authors Column -->
+        <div class="col-lg-4">
+            <div class="card report-card h-100">
+                <div class="card-header">
+                    <h4><i class="fas fa-user-edit me-2"></i>Top Authors</h4>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var author in Model.AuthorReport)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="text-truncate" style="max-width: 180px;" title="@author.AuthorName">
+                                    @author.AuthorName
+                                </div>
+                                <span class="badge bg-info text-dark badge-count">@author.ResourceCount</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <h3 class="section-title mt-5">Recent Activity</h3>
+    <div class="card report-card mt-2">
+        <div class="card-header">
+            <h4><i class="fas fa-clock me-2"></i>Recent Uploads</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table report-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var resource in Model.RecentUploads)
+                        {
+                            <tr>
+                                <td class="fw-bold">@resource.Title</td>
+                                <td>
+                                    <span class="badge bg-info text-dark">@resource.Category?.Name</span>
+                                </td>
+                                <td>
+                                    @switch(resource.ResourceType.ToString())
+                                    {
+                                        case "Book":
+                                            <span class="badge badge-book">Book</span>
+                                            break;
+                                        case "PDF":
+                                            <span class="badge badge-pdf">PDF</span>
+                                            break;
+                                        case "Video":
+                                            <span class="badge badge-video">Video</span>
+                                            break;
+                                        case "Article":
+                                            <span class="badge badge-article">Article</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@resource.ResourceType</span>
+                                            break;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Add animation to table rows
+            const tableRows = document.querySelectorAll('.report-table tbody tr');
+            tableRows.forEach((row, index) => {
+                row.style.opacity = '0';
+                row.style.transform = 'translateY(10px)';
+                row.style.transition = 'all 0.3s ease ' + (index * 0.05) + 's';
+                
+                setTimeout(() => {
+                    row.style.opacity = '1';
+                    row.style.transform = 'translateY(0)';
+                }, 100);
+            });
+            
+            // Add animation to list items
+            const listItems = document.querySelectorAll('.list-group-item');
+            listItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(10px)';
+                item.style.transition = 'all 0.3s ease ' + (index * 0.05) + 's';
+                
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, 100);
+            });
+        });
+    </script>
+}

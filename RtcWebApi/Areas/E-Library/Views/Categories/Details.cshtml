@@ -1,0 +1,54 @@
+@model RtcWebApi.Areas.ELibrary.Models.Category
+
+@{
+    ViewData["Title"] = "Category Details";
+}
+
+<!-- Add a reference to Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    .category-details-card {
+        border-radius: 15px;
+        border: none;
+    }
+
+    .category-details-header {
+        background: linear-gradient(to right, #43cea2, #185a9d);
+        color: white;
+        padding: 2rem;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    .category-details-header h1 {
+        font-weight: 700;
+        margin-bottom: 0;
+    }
+    .details-list dt { font-weight: 600; }
+    .details-list dd i { margin-right: 8px; color: #185a9d; }
+    .category-details-footer {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg category-details-card">
+            <div class="category-details-header">
+                <h1><i class="bi bi-bookmark-check-fill"></i> Category Details</h1>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row details-list fs-5">
+                    <dt class="col-sm-3">Category Name</dt>
+                    <dd class="col-sm-9"><i class="bi bi-tag-fill"></i>@Html.DisplayFor(model => model.Name)</dd>
+                </dl>
+            </div>
+            <div class="card-footer category-details-footer d-flex justify-content-end">
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary me-2"><i class="bi bi-pencil-fill"></i> Edit</a>
+                <a asp-action="Index" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>

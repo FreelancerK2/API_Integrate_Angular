@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTC Web API - Login</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            color: #333;
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            background: #f0f9f4;
+            padding: 0.75rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .demo-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .demo-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 0.5rem 1rem;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .demo-btn:hover {
+            background: #e9ecef;
+        }
+
+        .token-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.875rem;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>RTC Web API</h1>
+            <p>Login to access the system</p>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+
+            <button type="submit" class="btn" id="loginBtn">Login</button>
+        </form>
+
+        <div class="demo-section">
+            <h3>Demo Credentials</h3>
+            <div class="demo-buttons">
+                <button class="demo-btn" onclick="fillDemoCredentials('newtest@example.com', 'Test123!')">
+                    Test User
+                </button>
+                <button class="demo-btn" onclick="fillDemoCredentials('admin@example.com', 'Admin123!')">
+                    Admin User
+                </button>
+            </div>
+        </div>
+
+        <div id="tokenInfo" class="token-info" style="display: none;">
+            <strong>Token Information:</strong><br>
+            <div id="tokenDetails"></div>
+        </div>
+    </div>
+
+    <script src="/js/token-manager.js"></script>
+    <script>
+        // Initialize API client
+        const apiClient = new ApiClient();
+
+        // Check if user is already logged in
+        if (apiClient.tokenManager.isAuthenticated()) {
+            showSuccess('Already logged in!');
+            showTokenInfo();
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Disable button and show loading
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+            hideMessages();
+            
+            try {
+                const result = await apiClient.login(email, password);
+                showSuccess('Login successful!');
+                showTokenInfo();
+                
+                // Redirect after a short delay
+                setTimeout(() => {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const redirect = urlParams.get('redirect') || '/dashboard';
+                    window.location.href = redirect;
+                }, 1500);
+                
+            } catch (error) {
+                showError(error.message || 'Login failed');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+        });
+
+        // Fill demo credentials
+        function fillDemoCredentials(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // Hide all messages
+        function hideMessages() {
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Show token information
+        function showTokenInfo() {
+            const tokenInfo = document.getElementById('tokenInfo');
+            const tokenDetails = document.getElementById('tokenDetails');
+            
+            if (apiClient.tokenManager.isAuthenticated()) {
+                const userInfo = apiClient.tokenManager.getUserInfo();
+                const token = apiClient.tokenManager.accessToken;
+                
+                tokenDetails.innerHTML = `
+                    <strong>User ID:</strong> ${userInfo?.userId || 'N/A'}<br>
+                    <strong>Email:</strong> ${userInfo?.email || 'N/A'}<br>
+                    <strong>Name:</strong> ${userInfo?.firstName || ''} ${userInfo?.lastName || ''}<br>
+                    <strong>Roles:</strong> ${userInfo?.roles?.join(', ') || 'N/A'}<br>
+                    <strong>Access Token:</strong> ${token ? token.substring(0, 50) + '...' : 'N/A'}<br>
+                    <strong>Refresh Token:</strong> ${apiClient.tokenManager.refreshToken ? apiClient.tokenManager.refreshToken.substring(0, 50) + '...' : 'N/A'}
+                `;
+                
+                tokenInfo.style.display = 'block';
+            } else {
+                tokenInfo.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

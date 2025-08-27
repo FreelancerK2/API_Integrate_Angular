@@ -1,0 +1,437 @@
+@model RtcWebApi.Areas.ELibrary.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "E-Library Dashboard";
+}
+
+<style>
+    /* Enhanced Card Styles */
+    .stat-card {
+        border-radius: 8px;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: rgba(255,255,255,0.4);
+    }
+    
+    .stat-card .card-title {
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+        color: rgba(255,255,255,0.9);
+    }
+    
+    .stat-card .card-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0;
+        color: white;
+    }
+    
+    .stat-card .card-icon {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        opacity: 0.2;
+        font-size: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover .card-icon {
+        opacity: 0.4;
+        transform: scale(1.1);
+    }
+    
+    /* Chart Container */
+    .chart-container {
+        height: 240px;
+        transition: all 0.3s ease;
+    }
+    
+    .chart-container:hover {
+        transform: scale(1.01);
+    }
+    
+    /* Table Styles */
+    .compact-table {
+        font-size: 0.8125rem;
+    }
+    
+    .compact-table th {
+        padding: 0.6rem;
+        font-weight: 500;
+        background-color: #f8f9fa;
+    }
+    
+    .compact-table td {
+        padding: 0.6rem;
+        vertical-align: middle;
+        transition: all 0.2s ease;
+    }
+    
+    .compact-table tr:hover td {
+        background-color: #f1f8ff;
+    }
+    
+    /* Badges */
+    .badge-sm {
+        font-size: 0.75rem;
+        padding: 0.3em 0.6em;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    /* Card Headers */
+    .card-header {
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+    }
+    
+    .card-header h4 {
+        font-size: 1rem;
+        margin-bottom: 0;
+        font-weight: 500;
+    }
+    
+    /* Buttons */
+    .btn-action {
+        transition: all 0.2s ease;
+        transform: translateY(0);
+    }
+    
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    
+    /* Animations */
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fadein {
+        animation: fadeIn 0.5s ease forwards;
+    }
+    
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    
+    /* Background colors */
+    .bg-primary { background: #4361ee !important; }
+    .bg-success { background: #4cc9f0 !important; }
+    .bg-info { background: #4895ef !important; }
+    .bg-danger { background: #f72585 !important; }
+    .bg-warning { background: #f8961e !important; }
+</style>
+
+<div class="container-fluid py-2">
+    <h2 class="h5 mb-3 animate-fadein">
+        <i class="fas fa-tachometer-alt me-2"></i>@ViewData["Title"]
+    </h2>
+    
+    <!-- Stat Cards Row -->
+    <div class="row g-2 mb-3">
+        <div class="col-md-3 animate-fadein delay-1">
+            <div class="stat-card bg-primary">
+                <i class="fas fa-database card-icon"></i>
+                <div class="card-body">
+                    <h5 class="card-title">Total Resources</h5>
+                    <p class="card-text">@Model.TotalResources</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 animate-fadein delay-1">
+            <div class="stat-card bg-success">
+                <i class="fas fa-tags card-icon"></i>
+                <div class="card-body">
+                    <h5 class="card-title">Total Categories</h5>
+                    <p class="card-text">@Model.TotalCategories</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 animate-fadein delay-2">
+            <div class="stat-card bg-info">
+                <i class="fas fa-book card-icon"></i>
+                <div class="card-body">
+                    <h5 class="card-title">Books</h5>
+                    <p class="card-text">@Model.TotalBooks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 animate-fadein delay-2">
+            <div class="stat-card bg-danger">
+                <i class="fas fa-file-pdf card-icon"></i>
+                <div class="card-body">
+                    <h5 class="card-title">PDFs</h5>
+                    <p class="card-text">@Model.TotalPdfs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 animate-fadein delay-3">
+            <div class="stat-card bg-warning">
+                <i class="fas fa-video card-icon"></i>
+                <div class="card-body">
+                    <h5 class="card-title">Videos</h5>
+                    <p class="card-text">@Model.TotalVideos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row">
+        <div class="col-lg-8 animate-fadein delay-1">
+            <div class="card shadow-sm mb-3 border-0">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Resources by Category</h4>
+                </div>
+                <div class="card-body p-2">
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 animate-fadein delay-2">
+            <div class="card shadow-sm mb-3 border-0">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h4>
+                </div>
+                <div class="card-body p-2">
+                    <div class="d-grid gap-2">
+                    <!-- 1. Link to "Add New Resource" -->
+                    <a asp-area="E-Library" asp-controller="LearningResources" asp-action="Create" class="btn btn-primary btn-sm btn-action">
+                        <i class="fas fa-plus me-1"></i>Add New Resource
+                    </a>
+
+                    <!-- 2. Link to "Create Category" -->
+                    <a asp-area="E-Library" asp-controller="Categories" asp-action="Create" class="btn btn-outline-primary btn-sm btn-action">
+                        <i class="fas fa-folder-plus me-1"></i>Create Category
+                    </a>
+
+                    <a href="#" class="btn btn-outline-success btn-sm btn-action disabled">
+                        <i class="fas fa-upload me-1"></i>Bulk Upload
+                    </a>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recently Added Section -->
+    <div class="card shadow-sm border-0 animate-fadein delay-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-clock me-2"></i>Recently Added Materials</h4>
+            <a href="#" class="btn btn-sm btn-outline-primary btn-action">
+                <i class="fas fa-list me-1"></i>View All
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover compact-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="fas fa-heading me-1"></i>Title</th>
+                            <th><i class="fas fa-tag me-1"></i>Category</th>
+                            <th><i class="fas fa-file-alt me-1"></i>Type</th>
+                            <th><i class="fas fa-calendar-alt me-1"></i>Added On</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var resource in Model.RecentlyAddedResources)
+                        {
+                            <tr>
+                                <td class="fw-bold">@resource.Title</td>
+                                <td>
+                                    <span class="badge bg-info text-dark badge-sm">@resource.Category?.Name</span>
+                                </td>
+                                <td>
+                                    @switch(resource.ResourceType.ToString())
+                                    {
+                                        case "Book":
+                                            <span class="badge bg-primary badge-sm"><i class="fas fa-book me-1"></i>Book</span>
+                                            break;
+                                        case "PDF":
+                                            <span class="badge bg-danger badge-sm"><i class="fas fa-file-pdf me-1"></i>PDF</span>
+                                            break;
+                                        case "Video":
+                                            <span class="badge bg-warning text-dark badge-sm"><i class="fas fa-video me-1"></i>Video</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary badge-sm">@resource.ResourceType</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@DateTime.Now.AddDays(-new Random().Next(1, 7)).ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary p-1 btn-action" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success p-1 btn-action" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize chart with animation
+            const labels = @Html.Raw(Json.Serialize(ViewBag.ChartLabels));
+            const datasets = @Html.Raw(Json.Serialize(ViewBag.ChartDatasets));
+
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            const categoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Books',
+                            data: datasets.books,
+                            backgroundColor: 'rgba(67, 97, 238, 0.8)',
+                            borderColor: 'rgba(67, 97, 238, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            hoverBackgroundColor: 'rgba(67, 97, 238, 1)'
+                        },
+                        {
+                            label: 'PDFs',
+                            data: datasets.pdfs,
+                            backgroundColor: 'rgba(247, 37, 133, 0.8)',
+                            borderColor: 'rgba(247, 37, 133, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            hoverBackgroundColor: 'rgba(247, 37, 133, 1)'
+                        },
+                        {
+                            label: 'Videos',
+                            data: datasets.videos,
+                            backgroundColor: 'rgba(248, 150, 30, 0.8)',
+                            borderColor: 'rgba(248, 150, 30, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            hoverBackgroundColor: 'rgba(248, 150, 30, 1)'
+                        },
+                        {
+                            label: 'Articles',
+                            data: datasets.articles,
+                            backgroundColor: 'rgba(76, 201, 240, 0.8)',
+                            borderColor: 'rgba(76, 201, 240, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            hoverBackgroundColor: 'rgba(76, 201, 240, 1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 12,
+                                usePointStyle: true,
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            onHover: function(e) {
+                                e.native.target.style.cursor = 'pointer';
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.85)',
+                            titleFont: {
+                                size: 12,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 11
+                            },
+                            padding: 10,
+                            cornerRadius: 6,
+                            displayColors: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    },
+                    onHover: (event, chartElement) => {
+                        event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                    }
+                }
+            });
+
+            // Add hover effects to table rows
+            const tableRows = document.querySelectorAll('.compact-table tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('mouseenter', () => {
+                    row.style.transform = 'translateX(3px)';
+                });
+                row.addEventListener('mouseleave', () => {
+                    row.style.transform = 'translateX(0)';
+                });
+            });
+        });
+    </script>
+}

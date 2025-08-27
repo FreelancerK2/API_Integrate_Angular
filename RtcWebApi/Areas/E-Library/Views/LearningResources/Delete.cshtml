@@ -1,0 +1,99 @@
+@model RtcWebApi.Areas.ELibrary.Models.LearningResource
+
+@{
+    ViewData["Title"] = "Delete Resource";
+}
+
+<!-- Add a reference to Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    .delete-confirmation-card {
+        border-radius: 15px;
+        border: 1px solid #dc3545;
+        overflow: hidden;
+    }
+
+    .delete-confirmation-header {
+        background-color: #dc3545;
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .delete-confirmation-header h1 {
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .delete-summary {
+        text-align: center;
+        padding: 2rem;
+    }
+
+    .delete-summary img {
+        max-width: 150px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+    }
+    
+    .delete-summary .no-cover-image {
+        width: 150px;
+        height: 220px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 2px dashed #dee2e6;
+        margin: 0 auto 1.5rem auto;
+    }
+
+    .delete-summary h4 {
+        font-weight: 600;
+        margin-top: 0;
+    }
+
+    .delete-actions {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        text-align: center;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-lg delete-confirmation-card">
+            <div class="delete-confirmation-header">
+                <h1><i class="bi bi-exclamation-triangle-fill"></i> Confirm Deletion</h1>
+            </div>
+            <div class="card-body p-0">
+                <div class="delete-summary">
+                    <p class="lead">Are you sure you want to permanently delete this resource?</p>
+                    
+                    @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                    {
+                        <img src="@Url.Content(Model.CoverImageUrl)" alt="Cover for @Model.Title" />
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center no-cover-image">
+                             <i class="bi bi-journal-text fs-1 text-muted"></i>
+                        </div>
+                    }
+
+                    <h4 class="mb-1">@Html.DisplayFor(model => model.Title)</h4>
+                    <p class="text-muted">Type: @Html.DisplayFor(model => model.ResourceType)</p>
+
+                    <p class="text-danger mt-3"><strong>This action cannot be undone.</strong></p>
+                </div>
+
+                <div class="delete-actions">
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <a asp-action="Index" class="btn btn-secondary me-2"><i class="bi bi-x-circle"></i> Cancel</a>
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash-fill"></i> Yes, Delete It</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

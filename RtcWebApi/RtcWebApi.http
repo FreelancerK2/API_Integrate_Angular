@@ -1,0 +1,40 @@
+@RtcWebApi_HostAddress = https://localhost:7181
+
+GET {{RtcWebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{RtcWebApi_HostAddress}}/departments
+
+###
+
+GET {{RtcWebApi_HostAddress}}/StaffManagement/login
+
+###
+
+POST {{RtcWebApi_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "userName": "kruy",
+  "email": "kruy@gmail.com",
+  "password": "123456",
+  "phoneNumber": "012345678"
+}
+
+###
+
+GET {{RtcWebApi_HostAddress}}/{area:exists}/adminactivities/create/{id}
+
+###
+
+POST {{RtcWebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "kruy@gmail.com",
+  "password": "Step@2025"
+}
+
+###

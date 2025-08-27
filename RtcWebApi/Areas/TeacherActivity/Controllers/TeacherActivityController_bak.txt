@@ -1,0 +1,320 @@
+using Microsoft.AspNetCore.Mvc;
+using RtcWebApi.Areas.TeacherActivity.Services;
+using RtcWebApi.Areas.TeacherActivity.Models;
+
+namespace RtcWebApi.Areas.TeacherActivity.Controllers
+{
+    [Area("TeacherActivity")]
+    [ApiController]
+    [Route("api/teacher-activity")]
+    public class TeacherActivityController : ControllerBase
+    {
+        private readonly ITeacherActivityService _teacherActivityService;
+        private readonly ILogger<TeacherActivityController> _logger;
+
+        public TeacherActivityController(ITeacherActivityService teacherActivityService, ILogger<TeacherActivityController> logger)
+        {
+            _teacherActivityService = teacherActivityService;
+            _logger = logger;
+        }
+
+        [HttpGet("test")]
+        public IActionResult Test()
+        {
+            return Ok(new
+            {
+                Message = "TeacherActivityController is working!",
+                Timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpGet("health")]
+        public async Task<IActionResult> Health()
+        {
+            var isAvailable = await _teacherActivityService.IsServiceAvailableAsync();
+            return Ok(new
+            {
+                Status = isAvailable ? "Healthy" : "Unhealthy",
+                Service = "TeacherActivity",
+                Timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpGet("departments")]
+        public async Task<IActionResult> GetDepartments()
+        {
+            try
+            {
+                var departments = await _teacherActivityService.GetDepartmentsAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = departments,
+                    Count = departments.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting departments");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving departments",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("students")]
+        public async Task<IActionResult> GetStudents()
+        {
+            try
+            {
+                var students = await _teacherActivityService.GetStudentsAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = students,
+                    Count = students.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting students");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving students",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("instructors")]
+        public async Task<IActionResult> GetInstructors()
+        {
+            try
+            {
+                var instructors = await _teacherActivityService.GetInstructorsAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = instructors,
+                    Count = instructors.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting instructors");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving instructors",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("courses")]
+        public async Task<IActionResult> GetCourses()
+        {
+            try
+            {
+                var courses = await _teacherActivityService.GetCoursesAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = courses,
+                    Count = courses.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting courses");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving courses",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("announcements")]
+        public async Task<IActionResult> GetAnnouncements()
+        {
+            try
+            {
+                var announcements = await _teacherActivityService.GetAnnouncementsAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = announcements,
+                    Count = announcements.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting announcements");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving announcements",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("attendance")]
+        public async Task<IActionResult> GetAttendance()
+        {
+            try
+            {
+                var attendance = await _teacherActivityService.GetAttendanceAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = attendance,
+                    Count = attendance.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting attendance");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving attendance",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("examinations")]
+        public async Task<IActionResult> GetExaminations()
+        {
+            try
+            {
+                var examinations = await _teacherActivityService.GetExaminationsAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = examinations,
+                    Count = examinations.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting examinations");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving examinations",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("examination-results")]
+        public async Task<IActionResult> GetExaminationResults()
+        {
+            try
+            {
+                var results = await _teacherActivityService.GetExaminationResultsAsync();
+                return Ok(new
+                {
+                    Success = true,
+                    Data = results,
+                    Count = results.Count(),
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting examination results");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving examination results",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpGet("dashboard")]
+        public async Task<IActionResult> GetDashboard()
+        {
+            try
+            {
+                var isAvailable = await _teacherActivityService.IsServiceAvailableAsync();
+
+                if (!isAvailable)
+                {
+                    return StatusCode(503, new
+                    {
+                        Success = false,
+                        Message = "Teacher Activity service is not available",
+                        Timestamp = DateTime.UtcNow
+                    });
+                }
+
+                var departments = await _teacherActivityService.GetDepartmentsAsync();
+                var students = await _teacherActivityService.GetStudentsAsync();
+                var instructors = await _teacherActivityService.GetInstructorsAsync();
+                var courses = await _teacherActivityService.GetCoursesAsync();
+                var announcements = await _teacherActivityService.GetAnnouncementsAsync();
+
+                return Ok(new
+                {
+                    Success = true,
+                    Data = new
+                    {
+                        Departments = new
+                        {
+                            Count = departments.Count(),
+                            Data = departments.Take(5) // Show first 5
+                        },
+                        Students = new
+                        {
+                            Count = students.Count(),
+                            Data = students.Take(5) // Show first 5
+                        },
+                        Instructors = new
+                        {
+                            Count = instructors.Count(),
+                            Data = instructors.Take(5) // Show first 5
+                        },
+                        Courses = new
+                        {
+                            Count = courses.Count(),
+                            Data = courses.Take(5) // Show first 5
+                        },
+                        Announcements = new
+                        {
+                            Count = announcements.Count(),
+                            Data = announcements.Take(5) // Show first 5
+                        }
+                    },
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting dashboard data");
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Error retrieving dashboard data",
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+        }
+    }
+}

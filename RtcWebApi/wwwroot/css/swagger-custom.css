@@ -1,0 +1,58 @@
+/* Custom styles for Swagger UI */
+
+/* Highlight Authentication tag */
+.opblock-tag-section[data-tag="Authentication"] {
+    border-left: 4px solid #28a745;
+    background-color: #f8fff9;
+}
+
+.opblock-tag-section[data-tag="Authentication"] .opblock-tag {
+    color: #28a745;
+    font-weight: bold;
+}
+
+/* Style authentication endpoints */
+.opblock.opblock-post[data-path*="/api/auth"] {
+    border-color: #28a745;
+}
+
+.opblock.opblock-post[data-path*="/api/auth"] .opblock-summary-method {
+    background-color: #28a745;
+}
+
+/* Add a special badge for auth endpoints */
+.opblock.opblock-post[data-path*="/api/auth"] .opblock-summary-description::after {
+    content: "🔐";
+    margin-left: 8px;
+    font-size: 14px;
+}
+
+/* Style the Bearer token input */
+.swagger-ui .auth-wrapper {
+    background-color: #f8fff9;
+    border: 1px solid #28a745;
+    border-radius: 4px;
+    padding: 10px;
+    margin: 10px 0;
+}
+
+/* Highlight the Authorize button */
+.swagger-ui .auth-btn-wrapper .authorize {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.swagger-ui .auth-btn-wrapper .authorize:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+
+/* Add a note about authentication */
+.swagger-ui .info .title::after {
+    content: "🔐 Use /api/auth/register to create an account and /api/auth/login to get a JWT token";
+    display: block;
+    font-size: 14px;
+    color: #6c757d;
+    margin-top: 10px;
+    font-weight: normal;
+}

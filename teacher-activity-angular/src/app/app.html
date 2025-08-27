@@ -1,0 +1,160 @@
+<div class="app-container" [class.login-state]="!isAuthenticated">
+  <!-- Sidebar - Only show when authenticated -->
+  <aside class="sidebar" 
+         [class.collapsed]="sidebarCollapsed" 
+         [class.visible]="sidebarVisible" 
+         [class.mobile-open]="sidebarOpen && window.innerWidth <= 1024"
+         *ngIf="isAuthenticated">
+    <div class="sidebar-header">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h2 class="logo-text" *ngIf="!sidebarCollapsed">TeacherHub</h2>
+      </div>
+      <button class="sidebar-toggle" (click)="toggleSidebarCollapse()" title="Toggle Sidebar">
+        <i class="fas" [class.fa-chevron-left]="!sidebarCollapsed" [class.fa-chevron-right]="sidebarCollapsed"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <h3 class="nav-section-title" *ngIf="!sidebarCollapsed">Main Menu</h3>
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Dashboard</span>
+          <div class="nav-indicator"></div>
+        </a>
+        
+        <a routerLink="/students" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Students</span>
+          <div class="nav-indicator"></div>
+        </a>
+        
+        <a routerLink="/courses" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-book-open"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Courses</span>
+          <div class="nav-indicator"></div>
+        </a>
+        
+        <a routerLink="/instructors" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Instructors</span>
+          <div class="nav-indicator"></div>
+        </a>
+        
+        <a routerLink="/announcements" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-bullhorn"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Announcements</span>
+          <div class="nav-indicator"></div>
+        </a>
+        
+        <a routerLink="/attendance" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-clipboard-check"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Attendance</span>
+          <div class="nav-indicator"></div>
+        </a>
+        
+        <a routerLink="/examinations" routerLinkActive="active" class="nav-item" (click)="onNavItemClick()">
+          <div class="nav-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <span class="nav-text" *ngIf="!sidebarCollapsed">Examinations</span>
+          <div class="nav-indicator"></div>
+        </a>
+      </div>
+
+      <div class="nav-section" *ngIf="!sidebarCollapsed">
+        <h3 class="nav-section-title">Quick Actions</h3>
+        <a href="#" class="nav-item" (click)="onQuickActionClick($event, 'add-student')">
+          <div class="nav-icon">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <span class="nav-text">Add Student</span>
+        </a>
+        
+        <a href="#" class="nav-item" (click)="onQuickActionClick($event, 'schedule-class')">
+          <div class="nav-icon">
+            <i class="fas fa-calendar-plus"></i>
+          </div>
+          <span class="nav-text">Schedule Class</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer" *ngIf="!sidebarCollapsed">
+      <div class="user-profile">
+        <div class="user-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="user-info">
+          <h4 class="user-name">{{ user?.firstName || 'Teacher' }} {{ user?.lastName || 'Name' }}</h4>
+          <p class="user-role">Administrator</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-wrapper" 
+       [class.with-sidebar]="isAuthenticated" 
+       [class.sidebar-collapsed]="sidebarCollapsed">
+    <!-- Top Header - Only show when authenticated -->
+    <header class="top-header" *ngIf="isAuthenticated">
+      <div class="header-left">
+        <button class="mobile-menu-toggle" (click)="toggleSidebar()" title="Toggle Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="breadcrumb">
+          <span class="breadcrumb-item">{{ currentPageTitle }}</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="header-actions">
+          <button class="header-btn" (click)="onNotificationClick()" title="Notifications">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge">3</span>
+          </button>
+          <button class="header-btn" (click)="onSettingsClick()" title="Settings">
+            <i class="fas fa-cog"></i>
+          </button>
+          <div class="user-menu">
+            <button class="user-menu-btn" (click)="logout()" title="Logout">
+              <div class="user-avatar-small">
+                <i class="fas fa-user"></i>
+              </div>
+              <span class="user-name-small">{{ user?.firstName || 'Teacher' }}</span>
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" [class.auth-content]="!isAuthenticated">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" 
+       *ngIf="sidebarOpen && isAuthenticated && window.innerWidth <= 1024" 
+       (click)="closeSidebar()"></div>
+</div>

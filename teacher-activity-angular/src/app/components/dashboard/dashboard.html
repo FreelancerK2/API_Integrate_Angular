@@ -1,0 +1,301 @@
+<div class="dashboard-container">
+  <!-- Hero Welcome Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1 class="hero-title">Welcome back, Teacher!</h1>
+        <p class="hero-subtitle">Here's what's happening with your academic activities today</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="stat-number">{{ dashboardData?.students?.count || 0 }}</span>
+            <span class="stat-label">Active Students</span>
+          </div>
+          <div class="hero-stat">
+            <span class="stat-number">{{ dashboardData?.courses?.count || 0 }}</span>
+            <span class="stat-label">Ongoing Courses</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <div class="floating-card card-1">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="floating-card card-2">
+          <i class="fas fa-book-open"></i>
+        </div>
+        <div class="floating-card card-3">
+          <i class="fas fa-users"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Grid -->
+  <div class="metrics-grid">
+    <div class="metric-card students-metric">
+      <div class="metric-icon">
+        <i class="fas fa-user-graduate"></i>
+      </div>
+      <div class="metric-content">
+        <h3 class="metric-value">{{ dashboardData?.students?.count || 0 }}</h3>
+        <p class="metric-label">Total Students</p>
+        <div class="metric-trend">
+          <i class="fas fa-arrow-up"></i>
+          <span>+12% this month</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-card courses-metric">
+      <div class="metric-icon">
+        <i class="fas fa-book"></i>
+      </div>
+      <div class="metric-content">
+        <h3 class="metric-value">{{ dashboardData?.courses?.count || 0 }}</h3>
+        <p class="metric-label">Active Courses</p>
+        <div class="metric-trend">
+          <i class="fas fa-arrow-up"></i>
+          <span>+5% this month</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-card announcements-metric">
+      <div class="metric-icon">
+        <i class="fas fa-bullhorn"></i>
+      </div>
+      <div class="metric-content">
+        <h3 class="metric-value">{{ dashboardData?.announcements?.count || 0 }}</h3>
+        <p class="metric-label">Announcements</p>
+        <div class="metric-trend">
+          <i class="fas fa-arrow-up"></i>
+          <span>+8% this month</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metric-card attendance-metric">
+      <div class="metric-icon">
+        <i class="fas fa-clipboard-check"></i>
+      </div>
+      <div class="metric-content">
+        <h3 class="metric-value">{{ dashboardData?.attendance?.count || 0 }}</h3>
+        <p class="metric-label">Attendance Records</p>
+        <div class="metric-trend">
+          <i class="fas fa-arrow-up"></i>
+          <span>+15% this month</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    <!-- Recent Students -->
+    <div class="content-card students-card">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">
+            <i class="fas fa-user-graduate"></i>
+            Recent Students
+          </h2>
+          <p class="card-subtitle">Latest student registrations</p>
+        </div>
+        <button class="btn-modern" routerLink="/students">
+          <i class="fas fa-arrow-right"></i>
+          View All
+        </button>
+      </div>
+      
+      <div class="card-content" *ngIf="dashboardData?.students?.data?.length; else noStudents">
+        <div class="student-item" *ngFor="let student of dashboardData.students.data">
+          <div class="student-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="student-info">
+            <h4 class="student-name">{{ student.name }}</h4>
+            <p class="student-email">{{ student.email }}</p>
+          </div>
+          <div class="student-meta">
+            <span class="department-badge">{{ student.department?.name || 'No Department' }}</span>
+            <span class="status-indicator active"></span>
+          </div>
+        </div>
+      </div>
+      <ng-template #noStudents>
+        <div class="empty-state">
+          <i class="fas fa-user-graduate"></i>
+          <p>No students found</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Recent Courses -->
+    <div class="content-card courses-card">
+      <div class="card-header">
+        <div class="header-content">
+          <h2 class="card-title">
+            <i class="fas fa-book"></i>
+            Recent Courses
+          </h2>
+          <p class="card-subtitle">Latest course additions</p>
+        </div>
+        <button class="btn-modern" routerLink="/courses">
+          <i class="fas fa-arrow-right"></i>
+          View All
+        </button>
+      </div>
+      
+      <div class="card-content" *ngIf="dashboardData?.courses?.data?.length; else noCourses">
+        <div class="course-item" *ngFor="let course of dashboardData.courses.data">
+          <div class="course-icon">
+            <i class="fas fa-book-open"></i>
+          </div>
+          <div class="course-info">
+            <h4 class="course-name">{{ course.name }}</h4>
+            <p class="course-description">{{ course.description || 'No description available' }}</p>
+          </div>
+          <div class="course-status">
+            <span class="status-badge" [class.active]="course.isActive" [class.inactive]="!course.isActive">
+              {{ course.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <ng-template #noCourses>
+        <div class="empty-state">
+          <i class="fas fa-book"></i>
+          <p>No courses found</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Recent Announcements -->
+  <div class="content-card announcements-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="card-title">
+          <i class="fas fa-bullhorn"></i>
+          Recent Announcements
+        </h2>
+        <p class="card-subtitle">Latest updates and notifications</p>
+      </div>
+      <button class="btn-modern" routerLink="/announcements">
+        <i class="fas fa-arrow-right"></i>
+        View All
+      </button>
+    </div>
+    
+    <div class="card-content" *ngIf="dashboardData?.announcements?.data?.length; else noAnnouncements">
+      <div class="announcement-item" *ngFor="let announcement of dashboardData.announcements.data">
+        <div class="announcement-header">
+          <div class="announcement-icon">
+            <i class="fas fa-bullhorn"></i>
+          </div>
+          <div class="announcement-meta">
+            <h4 class="announcement-title">{{ announcement.title }}</h4>
+            <div class="announcement-details">
+              <span class="author">By {{ announcement.author?.name || 'Unknown' }}</span>
+              <span class="date">{{ announcement.createdAt | date:'MMM dd, yyyy' }}</span>
+            </div>
+          </div>
+          <div class="announcement-status">
+            <span class="status-badge" [class.active]="announcement.isActive">
+              {{ announcement.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
+        <p class="announcement-content">{{ announcement.content }}</p>
+      </div>
+    </div>
+    <ng-template #noAnnouncements>
+      <div class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <p>No announcements found</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="content-card quick-actions-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h2 class="card-title">
+          <i class="fas fa-bolt"></i>
+          Quick Actions
+        </h2>
+        <p class="card-subtitle">Common tasks and shortcuts</p>
+      </div>
+    </div>
+    
+    <div class="quick-actions-grid">
+      <button class="action-btn" routerLink="/students">
+        <div class="action-icon">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <span class="action-label">Add Student</span>
+      </button>
+      
+      <button class="action-btn" routerLink="/courses">
+        <div class="action-icon">
+          <i class="fas fa-plus-circle"></i>
+        </div>
+        <span class="action-label">Create Course</span>
+      </button>
+      
+      <button class="action-btn" routerLink="/announcements">
+        <div class="action-icon">
+          <i class="fas fa-edit"></i>
+        </div>
+        <span class="action-label">Post Announcement</span>
+      </button>
+      
+      <button class="action-btn" routerLink="/attendance">
+        <div class="action-icon">
+          <i class="fas fa-clipboard-check"></i>
+        </div>
+        <span class="action-label">Mark Attendance</span>
+      </button>
+      
+      <button class="action-btn" routerLink="/examinations">
+        <div class="action-icon">
+          <i class="fas fa-calendar-plus"></i>
+        </div>
+        <span class="action-label">Schedule Exam</span>
+      </button>
+      
+      <button class="action-btn" routerLink="/dashboard">
+        <div class="action-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <span class="action-label">View Reports</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="loading-content">
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+      </div>
+      <p class="loading-text">Loading your dashboard...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-container" *ngIf="error">
+    <div class="error-content">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h3>Oops! Something went wrong</h3>
+      <p>{{ error }}</p>
+      <button class="btn-modern" (click)="loadDashboard()">
+        <i class="fas fa-redo"></i>
+        Try Again
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,168 @@
+<div class="announcements-container">
+  <div class="header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="title-icon">
+          <i class="fas fa-bullhorn"></i>
+        </div>
+        <div class="title-text">
+          <h1>Announcement Management</h1>
+          <p>Create and manage course announcements and notifications</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="instructor-filter">
+          <label for="instructor-select">
+            <i class="fas fa-filter"></i>
+            Filter by Author:
+          </label>
+          <select 
+            id="instructor-select" 
+            [(ngModel)]="selectedInstructorId" 
+            (change)="onInstructorChange()"
+            class="form-select">
+            <option [value]="null">All Authors</option>
+            <option *ngFor="let instructor of instructors" [value]="instructor.id">
+              {{ instructor.name }}
+            </option>
+          </select>
+        </div>
+        <button class="btn-primary" (click)="addAnnouncement()">
+          <i class="fas fa-plus"></i>
+          Post Announcement
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div *ngIf="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading announcements...</p>
+    </div>
+
+    <div *ngIf="error" class="error">
+      <p>{{ error }}</p>
+      <button class="btn-primary" (click)="retry()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="announcements-list">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Content</th>
+              <th>Author</th>
+              <th>Department</th>
+              <th>Created At</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let announcement of announcements">
+              <td>{{ announcement.id }}</td>
+              <td>{{ announcement.title }}</td>
+              <td>{{ announcement.content }}</td>
+              <td>{{ announcement.author?.name || 'Unknown' }}</td>
+              <td>{{ announcement.department?.name || 'All Departments' }}</td>
+              <td>{{ announcement.createdAt | date:'short' }}</td>
+              <td>
+                <span class="status-badge" [class.active]="announcement.isActive">
+                  {{ announcement.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action btn-info" (click)="viewAnnouncement(announcement)" title="View Announcement">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="btn-action btn-success" (click)="editAnnouncement(announcement)" title="Edit Announcement">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn-action btn-danger" (click)="deleteAnnouncement(announcement.id)" title="Delete Announcement">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="announcements.length === 0" class="empty-state">
+        <p>No announcements found.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Announcement Modal -->
+  <div *ngIf="showAddModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Post New Announcement</h2>
+        <button class="close-btn" (click)="closeAddModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveNewAnnouncement()">
+          <div class="form-group">
+            <label for="title">Title *</label>
+            <input type="text" id="title" [(ngModel)]="newAnnouncement.title" name="title" required>
+          </div>
+          <div class="form-group">
+            <label for="content">Content *</label>
+            <textarea id="content" [(ngModel)]="newAnnouncement.content" name="content" rows="5" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="instructorId">Author</label>
+            <select id="instructorId" [(ngModel)]="newAnnouncement.instructorId" name="instructorId">
+              <option *ngFor="let instructor of instructors" [value]="instructor.id">
+                {{ instructor.name }}
+              </option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeAddModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Post Announcement</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Announcement Modal -->
+  <div *ngIf="showEditModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Announcement</h2>
+        <button class="close-btn" (click)="closeEditModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveEditedAnnouncement()">
+          <div class="form-group">
+            <label for="editTitle">Title *</label>
+            <input type="text" id="editTitle" [(ngModel)]="editAnnouncementData.title" name="editTitle" required>
+          </div>
+          <div class="form-group">
+            <label for="editContent">Content *</label>
+            <textarea id="editContent" [(ngModel)]="editAnnouncementData.content" name="editContent" rows="5" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="editInstructorId">Author</label>
+            <select id="editInstructorId" [(ngModel)]="editAnnouncementData.instructorId" name="editInstructorId">
+              <option *ngFor="let instructor of instructors" [value]="instructor.id">
+                {{ instructor.name }}
+              </option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Update Announcement</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
